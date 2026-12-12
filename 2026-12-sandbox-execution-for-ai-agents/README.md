@@ -104,26 +104,6 @@ A mature platform likely needs both, with a shared execution backend underneath.
 
 ---
 
-## One caveat people skip
-
-"Sandboxed" is not a security guarantee by itself. Real isolation depends on the implementation and configuration: network egress, filesystem scope, resource limits, session lifetime and credential handling. Evaluate those, not the label.
-
-## From the discussion: what the code can reach
-
-The [conversation on X](https://x.com/AIwithSakthivel/status/2131646552628478173) sharpened the security side into a practical baseline. The key insight: **what the code can reach matters more than which isolation technology you pick.**
-
-- **Default-deny egress:** exfiltration goes out, not in, so blocking outbound traffic matters more than blocking inbound. Allow only what a task genuinely needs, such as a package mirror.
-- **Keep secrets out of the sandbox:** the sandbox never holds a long-lived key. An egress proxy mints short-lived, destination-scoped tokens at request time.
-- **Short TTLs are what make it work:** a token that outlives the call is just a long-lived key with extra steps.
-- **Scope by path:**
-  - Tool calls: per-task allowlist and tokens, gone when the call ends.
-  - Sandbox-native agents: per-session allowlist, with tokens still minted per call. The session sets *what* is reachable; the token decides *for how long*.
-- **Make leaks traceable:** log the token ID with the task/session ID and destination at mint time, joined with the agent trace, so a leaked token resolves to the exact step and the code behind it.
-- **Treat LLM-generated code as untrusted from day one:** with prompt injection through input data, "trusted code" is hard to guarantee.
-- **Design blast radius explicitly:** one task's workdir and scoped data. Nothing else.
-
----
-
-*Still in the exploration phase. Next: how the two paths compare in practice, including integration points, what changes in the orchestration layer, and where each one breaks.*
+*Still in the design phase. Next: how the two paths compare in practice, including integration points, what changes in the orchestration layer, and where each one breaks.*
 
 *Follow along on X: [@AIwithSakthivel](https://x.com/AIwithSakthivel)*
